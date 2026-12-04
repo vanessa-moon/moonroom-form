@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>勞務報酬單｜月出溫室</title>
+<style>
+:root {
+  --base: #ffeede; --ink: #2b1c12; --muted: #5e4a3d; --orange: #f26b1d; --orange-text: #a23a06; --orange-solid: #c64d0c;
+  --card: rgba(255,255,255,.78); --edge: rgba(255,255,255,.95); --hair: rgba(120,70,30,.16);
+  --field: #ffffff; --field-edge: rgba(120,70,30,.28); --bad: #b3261e; --ok: #1f7a55;
+  --shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 14px 34px -18px rgba(160,80,20,.3);
+}
+* { box-sizing: border-box; }
+html { background: var(--base); }
+body {
+  margin: 0; color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+  font: 16px/1.6 "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(70vw 50vh at 0% 0%, rgba(255,128,50,.5), transparent 70%),
+    radial-gradient(60vw 50vh at 100% 12%, rgba(255,170,120,.6), transparent 70%),
+    radial-gradient(70vw 50vh at 90% 100%, rgba(255,205,120,.55), transparent 70%) var(--base);
+  background-attachment: fixed; min-height: 100vh;
+}
+.wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 96px; }
+.head { padding: 8px 4px 16px; }
+.head .co { font-size: 14px; letter-spacing: .12em; color: var(--muted); }
+.head h1 { margin: 2px 0 0; font-size: 28px; letter-spacing: .06em; line-height: 1.3; }
+.head p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--edge); border-radius: 24px; box-shadow: var(--shadow); padding: 20px 18px; margin-bottom: 16px;
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
+.card h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: .04em; display: flex; align-items: center; gap: 10px; }
+.card h2 .no { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--orange-solid); color: #fff; font-size: 13px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.card .sub { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 15px; }
+.kv dt { color: var(--muted); white-space: nowrap; }
+.kv dd { margin: 0; font-weight: 600; word-break: break-word; }
+.field { margin-top: 14px; }
+.field:first-of-type { margin-top: 0; }
+label.lab, .lab { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.lab small { font-weight: 400; color: var(--muted); }
+input[type=text], input[type=tel], select {
+  width: 100%; height: 50px; padding: 0 14px; font: inherit; color: var(--ink); background: var(--field);
+  border: 1px solid var(--field-edge); border-radius: 14px; -webkit-appearance: none; appearance: none;
+}
+select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 22px) 22px, calc(100% - 16px) 22px; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 40px; }
+input:focus-visible, select:focus-visible, button:focus-visible, .opt input:focus-visible + span { outline: 2px solid var(--orange-solid); outline-offset: 2px; }
+.hint { font-size: 13px; color: var(--muted); margin-top: 5px; }
+.err { font-size: 13px; color: var(--bad); margin-top: 5px; font-weight: 600; display: none; }
+.bad > input, .bad > select, .bad > .drop, .bad > .signbox { border-color: var(--bad); }
+.bad > .err { display: block; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.opt { position: relative; display: block; }
+.opt input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.opt span { display: flex; align-items: center; min-height: 50px; padding: 10px 14px; background: var(--field); border: 1px solid var(--field-edge); border-radius: 14px; font-size: 15px; line-height: 1.4; }
+.opt input:checked + span { border-color: var(--orange-solid); box-shadow: inset 0 0 0 1px var(--orange-solid); background: #fff5ec; font-weight: 600; }
+.stack { display: grid; gap: 8px; }
+.check { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--hair); font-size: 15px; }
+.check:first-of-type { border-top: 0; }
+.check input { flex: none; width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--orange-solid); }
+.money { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.money td { padding: 8px 0; border-bottom: 1px solid var(--hair); }
+.money td:last-child { text-align: right; white-space: nowrap; font-weight: 600; }
+.money tr.net td { border-bottom: 0; padding-top: 12px; font-size: 20px; font-weight: 700; }
+.money tr.net td:last-child { color: var(--orange-text); }
+.why { margin: 10px 0 0; padding: 0 0 0 18px; font-size: 13px; color: var(--muted); }
+.note { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #fff5ec; border: 1px solid rgba(198,77,12,.3); font-size: 13px; }
+.drops { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 132px; padding: 10px;
+  background: var(--field); border: 1.5px dashed var(--field-edge); border-radius: 16px; text-align: center; font-size: 14px; overflow: hidden; }
+.drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.drop svg { width: 26px; height: 26px; stroke: var(--orange-solid); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.drop b { font-size: 15px; }
+.drop small { color: var(--muted); }
+.drop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.drop.has { border-style: solid; border-color: var(--ok); }
+.drop.has::after { content: "已選擇・點一下可重選"; position: absolute; left: 0; right: 0; bottom: 0; padding: 4px; background: rgba(31,122,85,.92); color: #fff; font-size: 12px; }
+.terms { font-size: 14px; background: var(--field); border: 1px solid var(--field-edge); border-radius: 14px; padding: 12px 14px; margin-bottom: 6px; }
+.terms p { margin: 0 0 8px; }
+.terms p:last-child { margin: 0; }
+.signbox { position: relative; background: #fff; border: 1.5px solid var(--field-edge); border-radius: 16px; overflow: hidden; }
+.signbox canvas { display: block; width: 100%; height: 200px; touch-action: none; cursor: crosshair; }
+.signbox .ph { position: absolute; inset: 0; display: grid; place-items: center; color: #b9a89c; font-size: 16px; pointer-events: none; }
+.signbox .line { position: absolute; left: 20px; right: 20px; bottom: 44px; border-bottom: 1px solid var(--hair); pointer-events: none; }
+.signrow { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid var(--field-edge); background: #fff; font: inherit; font-size: 15px; color: var(--ink); cursor: pointer; }
+.btn.primary { width: 100%; min-height: 56px; border-radius: 28px; border: 0; background: var(--orange-solid); color: #fff; font-size: 18px; font-weight: 700; letter-spacing: .06em; box-shadow: 0 14px 30px -14px rgba(198,77,12,.7); }
+.btn[disabled] { opacity: .6; cursor: default; }
+.sum { display: none; margin-bottom: 12px; padding: 12px 14px; border-radius: 14px; background: #fdecea; border: 1px solid rgba(179,38,30,.4); color: var(--bad); font-size: 14px; font-weight: 600; }
+.state { text-align: center; padding: 48px 20px; }
+.state .big { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 16px; display: grid; place-items: center; background: var(--orange-solid); }
+.state .big svg { width: 36px; height: 36px; stroke: #fff; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.state h2 { justify-content: center; font-size: 22px; margin-bottom: 8px; }
+.state p { color: var(--muted); margin: 0 0 16px; }
+.mock { margin-bottom: 12px; padding: 8px 12px; border-radius: 12px; background: #2b1c12; color: #ffeede; font-size: 13px; text-align: center; }
+.busy { position: fixed; inset: 0; z-index: 9; display: none; place-items: center; background: rgba(43,28,18,.55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.busy div { background: #fff; border-radius: 20px; padding: 22px 26px; text-align: center; font-weight: 600; max-width: 80vw; }
+.busy i { display: block; width: 34px; height: 34px; margin: 0 auto 12px; border-radius: 50%; border: 4px solid #ffd9bf; border-top-color: var(--orange-solid); animation: sp 1s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .busy i { animation: none; } }
+@media (max-width: 380px) { .seg { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="busy" id="busy"><div><i></i><span id="busyText">處理中…</span></div></div>
+
+<script>
+/*
+  勞報單扣繳計算核心（經辦人工具、領款人填寫頁、Google Apps Script 三邊共用同一份）
+  每年 1 月請檢查 LB_PARAMS：
+    salaryThreshold  薪資所得扣繳稅額表「無配偶及受扶養親屬者」起扣標準（財政部每年底公告）
+    basicWage        每月基本工資（兼職薪資補充保費門檻；非居住者薪資 6%/18% 分界為 1.5 倍）
+    nhiRate          二代健保補充保費費率
+*/
+var LB_PARAMS = {
+  2026: { roc: 115, salaryThreshold: 90501, basicWage: 29500, nhiRate: 0.0211, provisional: '' },
+  2027: { roc: 116, salaryThreshold: 90501, basicWage: 30900, nhiRate: 0.0211,
+          provisional: '116 年度薪資起扣標準財政部尚未公告，暫用 115 年度的 90,501；基本工資 30,900 待行政院核定。' }
+};
+var LB_CATEGORIES = {
+  '9A': { code: '9A', name: '執行業務報酬', hint: '以自己的專業獨立接案、自備工具與成本（攝影師、剪輯師、設計師、表演人、模特兒接案等）' },
+  '50': { code: '50', name: '兼職薪資', hint: '依公司指示在指定時間地點工作、按時或按日計酬（拍攝助理、臨時工作人員、工讀等）' },
+  '9B': { code: '9B', name: '稿費／講演鐘點費', hint: '稿費、版稅、作曲、編劇、漫畫、講演鐘點費' }
+};
+var LB_NHI_STATUS = {
+  normal: '一般（依規定扣取）',
+  union: '在職業工會加保健保（免扣取，需附在保證明）',
+  lowincome: '低收入戶（免扣取，需附證明）',
+  none: '沒有健保投保資格（免扣取）'
+};
+var LB_NHI_FLOOR = 20000;       // 執行業務收入：單次給付達 20,000 元扣取
+var LB_NHI_CAP = 10000000;      // 單次給付超過 1,000 萬以 1,000 萬計
+var LB_TAX_FREE_MAX = 2000;     // 居住者每次應扣繳稅額不超過 2,000 元免扣繳
+
+function lbYearOf(dateStr) {
+  var y = parseInt(String(dateStr || '').slice(0, 4), 10);
+  return y > 2000 ? y : new Date().getFullYear();
+}
+function lbParams(year) {
+  var years = [], k;
+  for (k in LB_PARAMS) if (LB_PARAMS.hasOwnProperty(k)) years.push(Number(k));
+  years.sort(function (a, b) { return a - b; });
+  var pick = years[0], i;
+  for (i = 0; i < years.length; i++) if (years[i] <= year) pick = years[i];
+  var p = LB_PARAMS[pick], out = {};
+  for (k in p) out[k] = p[k];
+  out.year = pick;
+  if (pick !== year) {
+    out.provisional = '系統還沒有 ' + year + ' 年的參數，暫用 ' + pick + ' 年的數字，請先更新。';
+  }
+  return out;
+}
+function lbFmt(n) {
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function lbPct(r) {
+  return String(Math.round(r * 10000) / 100) + '%';
+}
+
+/*
+  input: { amount, category: '9A'|'50'|'9B', year, resident: true|false, nhi: 'normal'|'union'|'lowincome'|'none' }
+  回傳: { amount, tax, taxRate, taxReason, nhi, nhiRate, nhiReason, net, params }
+  所得稅扣繳額：元以下捨去；補充保費：四捨五入到元。
+*/
+function lbCalc(input) {
+  var amount = Math.max(0, Math.floor(Number(input.amount) || 0));
+  var cat = LB_CATEGORIES[input.category] ? input.category : '9A';
+  var resident = input.resident !== false;
+  var nhiStatus = LB_NHI_STATUS[input.nhi] ? input.nhi : 'normal';
+  var p = lbParams(Number(input.year) || new Date().getFullYear());
+  var tax = 0, taxRate = 0, taxReason = '';
+  var isSalary = cat === '50';
+
+  if (resident) {
+    if (isSalary) {
+      taxRate = 0.05;
+      if (amount >= p.salaryThreshold) {
+        tax = Math.floor(amount * taxRate);
+        taxReason = '兼職薪資單次給付達起扣標準 ' + lbFmt(p.salaryThreshold) + ' 元，按 5% 扣繳。';
+      } else {
+        taxReason = '兼職薪資單次給付未達起扣標準 ' + lbFmt(p.salaryThreshold) + ' 元，免扣繳（仍須列單申報）。';
+      }
+    } else {
+      taxRate = 0.10;
+      var t = Math.floor(amount * taxRate);
+      if (t > LB_TAX_FREE_MAX) {
+        tax = t;
+        taxReason = cat + ' 按 10% 計算稅額超過 2,000 元，全額按 10% 扣繳。';
+      } else {
+        taxReason = cat + ' 按 10% 計算稅額不超過 2,000 元，免扣繳（仍須列單申報）。';
+      }
+    }
+  } else {
+    if (isSalary) {
+      var line = Math.round(p.basicWage * 1.5);
+      taxRate = amount <= line ? 0.06 : 0.18;
+      tax = Math.floor(amount * taxRate);
+      taxReason = '非居住者薪資：全月給付' + (amount <= line ? '在' : '超過') + '基本工資 1.5 倍（' + lbFmt(line) +
+        ' 元）' + (amount <= line ? '以下' : '') + '，按 ' + lbPct(taxRate) + ' 扣繳。';
+    } else if (cat === '9B' && amount <= 5000) {
+      taxRate = 0.20;
+      taxReason = '非居住者 9B 每次給付不超過 5,000 元，免扣繳（仍須填報免扣繳憑單）。';
+    } else {
+      taxRate = 0.20;
+      tax = Math.floor(amount * taxRate);
+      taxReason = '非居住者 ' + cat + ' 不論金額，按 20% 扣繳。';
+    }
+  }
+
+  var nhi = 0, nhiReason = '';
+  var floor = isSalary ? p.basicWage : LB_NHI_FLOOR;
+  var kind = isSalary ? '兼職薪資' : '執行業務收入';
+  if (nhiStatus !== 'normal') {
+    nhiReason = '補充保費：' + LB_NHI_STATUS[nhiStatus].replace(/（.*$/, '') + '，免扣取。';
+  } else if (amount >= floor) {
+    nhi = Math.round(Math.min(amount, LB_NHI_CAP) * p.nhiRate);
+    nhiReason = '補充保費：' + kind + '單次給付達 ' + lbFmt(floor) + ' 元' + (isSalary ? '（基本工資）' : '') +
+      '，按 ' + lbPct(p.nhiRate) + ' 扣取。';
+  } else {
+    nhiReason = '補充保費：' + kind + '單次給付未達 ' + lbFmt(floor) + ' 元' + (isSalary ? '（基本工資）' : '') + '，免扣取。';
+  }
+
+  return {
+    amount: amount, category: cat, resident: resident, nhiStatus: nhiStatus,
+    tax: tax, taxRate: taxRate, taxReason: taxReason,
+    nhi: nhi, nhiRate: p.nhiRate, nhiReason: nhiReason,
+    net: amount - tax - nhi, params: p
+  };
+}
+
+/* 以實領金額反推要開的給付金額：找出實領 >= 目標的最小給付金額 */
+function lbGrossFor(net, input) {
+  net = Math.max(0, Math.floor(Number(net) || 0));
+  var base = { category: input.category, year: input.year, resident: input.resident, nhi: input.nhi };
+  var g, limit = Math.ceil(net * 1.4) + 10;
+  for (g = net; g <= limit; g++) {
+    base.amount = g;
+    if (lbCalc(base).net >= net) return g;
+  }
+  return net;
+}
+
+</script>
+<script>
+var BOOT = /*__BOOT__*/null/*__END__*/;
+var API = "https://script.google.com/macros/s/AKfycbyV0sFweZzYsRPFCUa3qAXVEEfd5Mx-7NqXWQ4E1uA5wuSYCTop2SPN7KPqBiiFVNb_2w/exec";
+(function () {
+  /* 三種執行方式：GAS = 由 Apps Script 直接送出頁面；API = 放在獨立網址、用 fetch 連後端；都沒有 = 本機預覽 */
+  var GAS = !!(window.google && google.script && google.script.run);
+  var MOCK = !GAS && !API;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var app = $('app');
+  function api(action, data) {
+    var body = { action: action }, k;
+    for (k in data) body[k] = data[k];
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(function (r) { return r.json(); });
+  }
+  if (MOCK && !BOOT) {
+    BOOT = { state: 'open', order: { no: 'LB-20261123-01', company: '月出溫室行銷顧問有限公司', project: '（預覽）品牌形象影片拍攝', period: '2026/11/20 – 2026/11/28',
+      shootDate: '2026/11/25', desc: '執行業務費', category: '9A', amount: 50000, payDate: '2026-12-10', handler: '（經辦人）' } };
+  }
+  if (BOOT) { start(); return; }
+  var tm = /[#?&]id=([A-Za-z0-9]{8,64})/.exec(location.hash + '&' + location.search);
+  if (!tm) { BOOT = { state: 'invalid' }; start(); return; }
+  function load() {
+    app.innerHTML = '<div class="head"><div class="co">月出溫室行銷顧問有限公司</div><h1>勞務報酬單</h1></div><div class="card state"><p style="margin:0">讀取中…</p></div>';
+    api('order', { token: tm[1] }).then(function (b) {
+      BOOT = b && b.state ? b : { state: 'invalid' }; start();
+    }).catch(function () {
+      app.innerHTML = '<div class="head"><div class="co">月出溫室行銷顧問有限公司</div><h1>勞務報酬單</h1></div><div class="card state"><h2>讀取失敗</h2><p>請確認網路連線後再試一次。</p><button type="button" class="btn" id="retry">重新讀取</button></div>';
+      $('retry').addEventListener('click', load);
+    });
+  }
+  load();
+
+  function start() {
+  var O = BOOT.order || {};
+  var CO = O.company || '月出溫室行銷顧問有限公司';
+  var ICON_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var ICON_CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+
+  function statePage(title, text, extra) {
+    app.innerHTML = '<div class="head"><div class="co">' + esc(CO) + '</div><h1>勞務報酬單</h1></div>' +
+      '<div class="card state"><div class="big">' + ICON_OK + '</div><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p>' + (extra || '') + '</div>';
+    window.scrollTo(0, 0);
+  }
+  if (BOOT.state === 'done') { statePage('這張勞報單已經簽回', '我們已收到你的資料，不需要再填一次。如需修改請聯絡經辦人。'); return; }
+  if (BOOT.state === 'void') { statePage('這張勞報單已作廢', '請向經辦人索取新的連結。'); return; }
+  if (BOOT.state !== 'open') { statePage('連結無效', '請確認連結是否完整，或向經辦人索取新的連結。'); return; }
+
+  var year = lbYearOf(O.payDate);
+  var cat = LB_CATEGORIES[O.category] || LB_CATEGORIES['9A'];
+  var files = { idFront: null, idBack: null, bank: null, proof: null };
+  var BANKS = ['004 臺灣銀行','005 土地銀行','006 合作金庫','007 第一銀行','008 華南銀行','009 彰化銀行','011 上海商銀','012 台北富邦','013 國泰世華','017 兆豐銀行',
+    '048 王道銀行','050 臺灣企銀','052 渣打銀行','053 台中銀行','054 京城銀行','081 滙豐銀行','102 華泰銀行','103 新光銀行','108 陽信銀行','118 板信銀行','147 三信銀行',
+    '700 中華郵政','803 聯邦銀行','805 遠東銀行','806 元大銀行','807 永豐銀行','808 玉山銀行','809 凱基銀行','810 星展銀行','812 台新銀行','816 安泰銀行',
+    '822 中國信託','823 將來銀行','824 連線銀行 LINE Bank','826 樂天銀行'];
+
+  function field(id, label, inner, hint, err) {
+    return '<div class="field" id="f_' + id + '"><label class="lab" for="' + id + '">' + label + '</label>' + inner +
+      (hint ? '<div class="hint">' + hint + '</div>' : '') + '<div class="err" role="alert">' + (err || '請填寫這一欄') + '</div></div>';
+  }
+  function text(id, attrs) { return '<input type="text" id="' + id + '" ' + (attrs || '') + '>'; }
+  function radios(name, opts, cls) {
+    return '<div class="' + cls + '">' + opts.map(function (o, i) {
+      return '<label class="opt"><input type="radio" name="' + name + '" value="' + o[0] + '"' + (i === 0 ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
+    }).join('') + '</div>';
+  }
+  function drop(key, title, small) {
+    return '<div class="drop" id="d_' + key + '">' + ICON_CAM + '<b>' + title + '</b><small>' + small + '</small>' +
+      '<input type="file" accept="image/*" data-key="' + key + '" aria-label="' + title + '"></div>';
+  }
+
+  app.innerHTML =
+    (MOCK ? '<div class="mock">預覽模式：送出後不會上傳，只會產生 PDF 讓你看樣子</div>' : '') +
+    '<div class="head"><div class="co">' + esc(CO) + '</div><h1>勞務報酬單</h1><p>請填寫資料、上傳證件並簽名，約 3 分鐘。資料只用於這筆報酬的付款與報稅。</p></div>' +
+
+    '<div class="card"><h2>這筆報酬</h2><p class="sub">由 ' + esc(CO) + ' 填寫，如有疑問請聯絡經辦人。</p><dl class="kv">' +
+      '<dt>單號</dt><dd>' + esc(O.no) + '</dd>' +
+      '<dt>專案名稱</dt><dd>' + esc(O.project) + '</dd>' +
+      (O.period ? '<dt>期間</dt><dd>' + esc(O.period) + '</dd>' : '') +
+      (O.shootDate ? '<dt>拍攝日</dt><dd>' + esc(O.shootDate) + '</dd>' : '') +
+      '<dt>勞務項目</dt><dd>' + esc(O.desc || cat.name) + '</dd>' +
+      '<dt>所得類別</dt><dd>' + esc(cat.code + ' ' + cat.name) + '</dd>' +
+      '<dt>支領金額</dt><dd>新台幣 ' + lbFmt(O.amount) + ' 元</dd>' +
+      (O.handler ? '<dt>經辦人</dt><dd>' + esc(O.handler) + '</dd>' : '') +
+    '</dl></div>' +
+
+    '<div class="card"><h2><span class="no">1</span>基本資料</h2><p class="sub">請依身分證件上的資料填寫。</p>' +
+      '<div class="field"><span class="lab">身分</span>' + radios('nat', [['tw', '本國籍'], ['foreign', '外籍人士']], 'seg') + '</div>' +
+      '<div class="field" id="f_resident" style="display:none"><span class="lab">今年在台灣居留是否滿 183 天？</span>' +
+        radios('resident', [['yes', '滿 183 天（居住者）'], ['no', '未滿 183 天']], 'seg') + '<div class="hint">會影響代扣所得稅的稅率。</div></div>' +
+      field('name', '姓名', text('name', 'autocomplete="name"')) +
+      field('idno', '<span id="idnoLab">身分證字號</span>', text('idno', 'autocapitalize="characters" autocomplete="off" maxlength="20"'), '', '身分證字號格式不正確，請再確認') +
+      field('phone', '聯絡電話', '<input type="tel" id="phone" autocomplete="tel" inputmode="tel">', '', '請填寫可聯絡到你的電話') +
+      field('addr1', '戶籍地址', text('addr1', 'autocomplete="street-address"'), '請照身分證背面填寫，包含里、鄰。') +
+      '<div class="check" style="border:0;padding-bottom:0"><input type="checkbox" id="same" checked><label for="same">通訊地址與戶籍地址相同</label></div>' +
+      '<div id="addr2wrap" style="display:none">' + field('addr2', '通訊地址', text('addr2')) + '</div>' +
+    '</div>' +
+
+    '<div class="card"><h2><span class="no">2</span>健保身分</h2><p class="sub">用來判斷是否要代扣二代健保補充保費。</p>' +
+      radios('nhi', [['normal', '一般（上班族、眷屬、區公所加保等）'], ['union', '我在職業工會加保健保'], ['lowincome', '低收入戶'], ['none', '沒有健保投保資格']], 'stack') +
+      '<div class="note" id="proofNote" style="display:none">免扣補充保費需要證明文件，請在第 4 步上傳在保證明或低收入戶證明。</div>' +
+    '</div>' +
+
+    '<div class="card"><h2><span class="no">3</span>金額明細</h2><p class="sub">依你填的身分自動計算。</p>' +
+      '<table class="money"><tbody id="money"></tbody></table><ul class="why" id="why"></ul></div>' +
+
+    '<div class="card"><h2><span class="no">4</span>匯款帳戶與證件</h2><p class="sub">報酬會匯入這個帳戶，帳戶必須是你本人的。</p>' +
+      field('bank', '銀行', '<input type="text" id="bank" list="banks" autocomplete="off" placeholder="例：822 中國信託"><datalist id="banks">' +
+        BANKS.map(function (b) { return '<option value="' + b + '">'; }).join('') + '</datalist>') +
+      field('branch', '分行 <small>（郵局可免填）</small>', text('branch', 'placeholder="例：敦南分行"')) +
+      field('accName', '戶名', text('accName'), '須與姓名相同。', '戶名須與姓名相同；請提供本人帳戶') +
+      field('accNo', '帳號', '<input type="text" id="accNo" inputmode="numeric" autocomplete="off" maxlength="20">', '只填數字，不用加橫線。', '請填寫帳號（只填數字）') +
+      '<div class="field" id="f_files"><span class="lab">上傳照片</span><div class="drops">' +
+        drop('idFront', '<span id="idFrontLab">身分證正面</span>', '拍照或選照片') +
+        drop('idBack', '<span id="idBackLab">身分證反面</span>', '拍照或選照片') +
+        drop('bank', '存摺封面', '要看得到戶名與帳號') +
+        '<div id="proofDrop" style="display:none">' + drop('proof', '免扣證明', '在保證明或低收證明') + '</div>' +
+      '</div><div class="hint">數位帳戶可上傳 App 內顯示戶名與帳號的截圖。</div><div class="err" role="alert">請上傳所有必要的照片</div></div>' +
+    '</div>' +
+
+    '<div class="card"><h2><span class="no">5</span>確認與簽名</h2><p class="sub">請閱讀後勾選，並在下方簽名。</p>' +
+      '<div class="terms"><p id="receipt"></p><p>本人確認保證，本次提供之勞務服務符合現行法令規定，且未侵害任何第三人權益。本人同意' + esc(CO) +
+        '擁有本專案之所有廣告物件（包含但不限於照片、影片、視覺素材等），並可用於商業或非商業用途（無論以何種形式呈現），且無需另行支付額外報酬。</p></div>' +
+      '<div id="f_agree"><div class="check"><input type="checkbox" id="ag1"><label for="ag1">我已閱讀並同意上述內容，並確認所填資料與上傳文件均屬實。</label></div>' +
+      '<div class="check"><input type="checkbox" id="ag2"><label for="ag2">我同意' + esc(CO) + '為辦理報酬給付、所得稅扣繳申報及健保補充保費申報，蒐集並使用我的身分、聯絡、帳戶資料與證件影像，保存至法定憑證保存年限屆滿；我可以向該公司請求查閱、更正或刪除。</label></div>' +
+      '<div class="check"><input type="checkbox" id="ag3"><label for="ag3">我同意以電子文件及電子簽名簽署本勞務報酬單，效力與紙本簽章相同。</label></div>' +
+      '<div class="err" role="alert">請勾選三項同意</div></div>' +
+      '<div class="field" id="f_sign"><span class="lab">領款人簽名</span><div class="signbox"><canvas id="sign" aria-label="簽名區，請用手指或滑鼠簽名"></canvas><div class="line"></div><div class="ph" id="signPh">請在這裡簽名</div></div>' +
+      '<div class="signrow"><span>請簽全名，需與證件相同</span><button type="button" class="btn" id="clear">清除重簽</button></div><div class="err" role="alert">請簽名</div></div>' +
+    '</div>' +
+
+    '<div class="sum" id="sum" role="alert"></div>' +
+    '<button type="button" class="btn primary" id="submit">確認送出</button>';
+
+  function val(id) { return ($(id).value || '').trim(); }
+  function radio(name) { var el = document.querySelector('input[name=' + name + ']:checked'); return el ? el.value : ''; }
+  function isForeign() { return radio('nat') === 'foreign'; }
+  function isResident() { return !isForeign() || radio('resident') === 'yes'; }
+  function calc() { return lbCalc({ amount: O.amount, category: O.category, year: year, resident: isResident(), nhi: radio('nhi') }); }
+
+  function refresh() {
+    var f = isForeign();
+    $('f_resident').style.display = f ? '' : 'none';
+    $('idnoLab').textContent = f ? '居留證號／護照號碼' : '身分證字號';
+    $('idFrontLab').textContent = f ? '居留證／護照正面' : '身分證正面';
+    $('idBackLab').textContent = f ? '居留證反面' : '身分證反面';
+    $('addr2wrap').style.display = $('same').checked ? 'none' : '';
+    var needProof = radio('nhi') === 'union' || radio('nhi') === 'lowincome';
+    $('proofNote').style.display = needProof ? '' : 'none';
+    $('proofDrop').style.display = needProof ? '' : 'none';
+    var r = calc();
+    $('money').innerHTML =
+      '<tr><td>支領金額</td><td>' + lbFmt(r.amount) + ' 元</td></tr>' +
+      '<tr><td>代扣所得稅' + (r.tax ? '（' + lbPct(r.taxRate) + '）' : '') + '</td><td>' + (r.tax ? '− ' + lbFmt(r.tax) : '0') + ' 元</td></tr>' +
+      '<tr><td>二代健保補充保費' + (r.nhi ? '（' + lbPct(r.nhiRate) + '）' : '') + '</td><td>' + (r.nhi ? '− ' + lbFmt(r.nhi) : '0') + ' 元</td></tr>' +
+      '<tr class="net"><td>實領金額</td><td>' + lbFmt(r.net) + ' 元</td></tr>';
+    $('why').innerHTML = '<li>' + esc(r.taxReason) + '</li><li>' + esc(r.nhiReason) + '</li>';
+    $('receipt').textContent = receiptText(r);
+  }
+  function receiptText(r) {
+    return '茲收到 ' + CO + ' 新台幣 ' + lbFmt(r.amount) + ' 元整（代扣所得稅 ' + lbFmt(r.tax) + ' 元、二代健保補充保費 ' + lbFmt(r.nhi) +
+      ' 元後，實領 ' + lbFmt(r.net) + ' 元，以匯款方式撥入本人指定帳戶）。';
+  }
+  app.addEventListener('change', function (e) {
+    if (e.target.type === 'radio' || e.target.id === 'same') refresh();
+  });
+  function clearBad(e) { var f = e.target.closest && e.target.closest('.bad'); if (f && f.id !== 'f_files' && f.id !== 'f_sign') f.classList.remove('bad'); }
+  app.addEventListener('input', clearBad);
+  app.addEventListener('change', clearBad);
+  $('name').addEventListener('blur', function () { if (!val('accName')) $('accName').value = val('name'); });
+  $('idno').addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/\s/g, ''); });
+  $('accNo').addEventListener('input', function () { this.value = this.value.replace(/[^\d]/g, ''); });
+  refresh();
+
+  /* ---------- 照片：縮到長邊 1800px 的 JPEG ---------- */
+  function loadImage(src) {
+    return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = src; });
+  }
+  function shrink(file) {
+    var url = URL.createObjectURL(file);
+    return loadImage(url).then(function (im) {
+      var max = 1800, w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      return c.toDataURL('image/jpeg', 0.82);
+    });
+  }
+  app.addEventListener('change', function (e) {
+    var key = e.target.getAttribute && e.target.getAttribute('data-key');
+    if (!key || !e.target.files || !e.target.files[0]) return;
+    var box = $('d_' + key);
+    shrink(e.target.files[0]).then(function (data) {
+      files[key] = data;
+      var old = box.querySelector('img'); if (old) old.remove();
+      var im = document.createElement('img'); im.src = data; im.alt = '已選擇的照片';
+      box.insertBefore(im, box.querySelector('input')); box.classList.add('has');
+      $('f_files').classList.remove('bad');
+    }).catch(function () {
+      alert('無法讀取這張圖片，請改用 JPG、PNG 或截圖再試一次。');
+    });
+  });
+
+  /* ---------- 手寫簽名 ---------- */
+  var sc = $('sign'), sg = sc.getContext('2d'), signed = false, drawing = false, last = null;
+  function sizeSign() {
+    var r = sc.getBoundingClientRect(), d = Math.max(2, window.devicePixelRatio || 1);
+    sc.width = Math.round(r.width * d); sc.height = Math.round(r.height * d);
+    sg.setTransform(d, 0, 0, d, 0, 0); sg.lineCap = 'round'; sg.lineJoin = 'round'; sg.strokeStyle = '#111'; sg.lineWidth = 2.6;
+    signed = false; $('signPh').style.display = '';
+  }
+  sizeSign();
+  var rw = sc.getBoundingClientRect().width;
+  window.addEventListener('resize', function () { var w = sc.getBoundingClientRect().width; if (Math.abs(w - rw) > 2) { rw = w; sizeSign(); } });
+  function pt(e) { var r = sc.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  sc.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); drawing = true; last = pt(e);
+    try { sc.setPointerCapture(e.pointerId); } catch (x) {}
+    sg.beginPath(); sg.arc(last.x, last.y, 1.3, 0, 6.3); sg.fillStyle = '#111'; sg.fill();
+    signed = true; $('signPh').style.display = 'none'; $('f_sign').classList.remove('bad');
+  });
+  sc.addEventListener('pointermove', function (e) {
+    if (!drawing) return; e.preventDefault();
+    var p = pt(e); sg.beginPath(); sg.moveTo(last.x, last.y); sg.lineTo(p.x, p.y); sg.stroke(); last = p;
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { sc.addEventListener(n, function () { drawing = false; }); });
+  $('clear').addEventListener('click', sizeSign);
+
+  /* ---------- 檢查 ---------- */
+  function twId(s) {
+    if (!/^[A-Z][1289]\d{8}$/.test(s)) return false;
+    var map = 'ABCDEFGHJKLMNPQRSTUVXYWZIO', n = map.indexOf(s[0]) + 10;
+    var sum = Math.floor(n / 10) + (n % 10) * 9, i;
+    for (i = 1; i < 9; i++) sum += Number(s[i]) * (9 - i);
+    return (sum + Number(s[9])) % 10 === 0;
+  }
+  function mark(id, bad) { $('f_' + id).classList.toggle('bad', !!bad); return !!bad; }
+  function validate() {
+    var bad = [], f = isForeign();
+    function chk(id, isBad, label) { if (mark(id, isBad)) bad.push([id, label]); }
+    chk('name', !val('name'), '姓名');
+    chk('idno', f ? val('idno').length < 6 : !twId(val('idno')), f ? '證號' : '身分證字號');
+    chk('phone', val('phone').replace(/\D/g, '').length < 8, '聯絡電話');
+    chk('addr1', val('addr1').length < 6, '戶籍地址');
+    if (!$('same').checked) chk('addr2', val('addr2').length < 6, '通訊地址'); else mark('addr2', false);
+    chk('bank', !val('bank'), '銀行');
+    chk('accName', !val('accName') || val('accName') !== val('name'), '戶名');
+    chk('accNo', val('accNo').length < 6, '帳號');
+    var needProof = radio('nhi') === 'union' || radio('nhi') === 'lowincome';
+    chk('files', !files.idFront || (!f && !files.idBack) || !files.bank || (needProof && !files.proof), '照片');
+    chk('agree', !($('ag1').checked && $('ag2').checked && $('ag3').checked), '同意事項');
+    chk('sign', !signed, '簽名');
+    return bad;
+  }
+
+  /* ---------- 產生 PDF（A4，每頁一張 JPEG） ---------- */
+  var W = 1654, H = 2339, FONT = '"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",sans-serif';
+  function page() {
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#000'; g.strokeStyle = '#000'; g.textBaseline = 'middle';
+    return { c: c, g: g };
+  }
+  function font(g, size, bold) { g.font = (bold ? '700 ' : '400 ') + size + 'px ' + FONT; }
+  function wrap(g, str, maxW) {
+    var lines = [], cur = '', i, ch, tokens = String(str).match(/[A-Za-z0-9@._\-\/:#,]+|[\s\S]/g) || [];
+    for (i = 0; i < tokens.length; i++) {
+      ch = tokens[i];
+      if (ch === '\n') { lines.push(cur); cur = ''; continue; }
+      if (cur && g.measureText(cur + ch).width > maxW && '，。、；：）」』！？％'.indexOf(ch) < 0) { lines.push(cur); cur = ch.replace(/^\s+/, ''); }
+      else cur += ch;
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [''];
+  }
+  function para(g, str, x, y, maxW, lh) {
+    var ls = wrap(g, str, maxW), i;
+    for (i = 0; i < ls.length; i++) g.fillText(ls[i], x, y + lh * i + lh / 2);
+    return y + lh * ls.length;
+  }
+  function drawFit(g, im, x, y, w, h) {
+    var k = Math.min(w / im.naturalWidth, h / im.naturalHeight), dw = im.naturalWidth * k, dh = im.naturalHeight * k;
+    g.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  }
+  function buildPages(d, r, signUrl, signedAt) {
+    var jobs = [loadImage(signUrl), loadImage(files.idFront), files.idBack ? loadImage(files.idBack) : null, loadImage(files.bank), files.proof ? loadImage(files.proof) : null];
+    return Promise.all(jobs).then(function (im) {
+      var P = page(), g = P.g, L = 110, R = W - 110, CW = R - L, y, LAB = 74, PAD = 22;
+      g.textAlign = 'center';
+      font(g, 78, true); g.fillText('勞務報酬單', W / 2, 150);
+      font(g, 46, true); g.fillText(CO, W / 2, 250);
+      font(g, 28); g.fillText('填表日期：' + signedAt.slice(0, 4) + ' 年 ' + signedAt.slice(5, 7) + ' 月 ' + signedAt.slice(8, 10) + ' 日　　單號：' + O.no, W / 2, 330);
+      g.textAlign = 'left'; g.lineWidth = 2;
+      y = 390;
+
+      // 一個區塊：左側直排標題 + 右側多列
+      function block(title, rows) {
+        var top = y, x0 = L + LAB;
+        rows.forEach(function (row) {
+          var h = row.h || 0, cells = row.cells, cw = (R - x0) / cells.length;
+          cells.forEach(function (cell, i) {
+            font(g, 28);
+            cell._lines = wrap(g, cell.t, (cell.w || cw) - PAD * 2);
+            h = Math.max(h, cell._lines.length * 42 + 28);
+          });
+          var cx = x0;
+          cells.forEach(function (cell, i) {
+            var wd = cell.w || (i === cells.length - 1 ? R - cx : cw);
+            font(g, 28, cell.b);
+            cell._lines.forEach(function (ln, k) { g.fillText(ln, cx + PAD, y + 14 + 42 * k + 21); });
+            if (i > 0) { g.beginPath(); g.moveTo(cx, y); g.lineTo(cx, y + h); g.stroke(); }
+            cx += wd;
+          });
+          y += h;
+          g.beginPath(); g.moveTo(x0, y); g.lineTo(R, y); g.stroke();
+        });
+        g.strokeRect(L, top, CW, y - top);
+        g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, y); g.stroke();
+        g.textAlign = 'center';
+        var chars = title.split(''), step = Math.min(44, (y - top - 20) / chars.length), sy = top + (y - top - step * chars.length) / 2;
+        font(g, Math.min(28, Math.floor(step) - 4), true);
+        chars.forEach(function (ch, i) { g.fillText(ch, L + LAB / 2, sy + step * i + step / 2); });
+        g.textAlign = 'left';
+      }
+
+      block('領款人基本資料', [
+        { cells: [{ t: '姓名：' + d.name }, { t: '身分：' + (d.foreign ? '外籍人士' : '本國籍') + '（' + (d.resident ? '居住者' : '非居住者') + '）' }] },
+        { cells: [{ t: (d.foreign ? '居留證／護照號碼：' : '身分證字號：') + d.idno }, { t: '聯絡電話：' + d.phone }] },
+        { cells: [{ t: '戶籍地址：' + d.addr1 }] },
+        { cells: [{ t: '通訊地址：' + (d.addr2 === d.addr1 ? '同上' : d.addr2) }] }
+      ]);
+      block('勞務內容', [
+        { cells: [{ t: '專案名稱（下稱「本專案」）：' + O.project }] },
+        { cells: [{ t: '期間：' + (O.period || '—') }, { t: '拍攝日：' + (O.shootDate || '—') }] },
+        { cells: [{ t: '勞務項目：' + (O.desc || cat.name) }, { t: '所得類別：' + cat.code + ' ' + cat.name }] }
+      ]);
+      block('領款金額', [
+        { cells: [{ t: '支領金額：新台幣 ' + lbFmt(r.amount) + ' 元' }, { t: '代扣所得稅（' + (r.tax ? lbPct(r.taxRate) : '免扣') + '）：新台幣 ' + lbFmt(r.tax) + ' 元' }] },
+        { cells: [{ t: '二代健保補充保費（' + (r.nhi ? lbPct(r.nhiRate) : '免扣') + '）：新台幣 ' + lbFmt(r.nhi) + ' 元' }, { t: '支領淨額：新台幣 ' + lbFmt(r.net) + ' 元', b: true }] },
+        { cells: [{ t: '付款方式：匯款　｜　健保身分：' + LB_NHI_STATUS[r.nhiStatus].replace(/（.*$/, '') }] },
+        { cells: [{ t: r.taxReason + '\n' + r.nhiReason }] }
+      ]);
+      block('匯款帳戶', [
+        { cells: [{ t: '銀行：' + d.bank }, { t: '分行：' + (d.branch || '—') }] },
+        { cells: [{ t: '戶名：' + d.accName }, { t: '帳號：' + d.accNo }] }
+      ]);
+
+      // 聲明與簽名
+      var top = y; y += 26; font(g, 28);
+      y = para(g, '　　' + receiptText(r) + '本人確認保證，本次提供之勞務服務符合現行法令規定，且未侵害任何第三人權益。本人同意' + CO +
+        '擁有本專案之所有廣告物件（包含但不限於照片、影片、視覺素材等），並可用於商業或非商業用途（無論以何種形式呈現），且無需另行支付額外報酬。', L + PAD, y, CW - PAD * 2, 46);
+      y += 10;
+      y = para(g, '　　本人同意以電子文件及電子簽名簽署本勞務報酬單，並同意' + CO + '為辦理報酬給付、所得稅扣繳申報及健保補充保費申報，蒐集、處理及利用本人之個人資料與證件影像。', L + PAD, y, CW - PAD * 2, 46);
+      y += 24;
+      var sh = 230, sw = 620, sx = R - PAD - sw;
+      font(g, 30, true); g.fillText('領款人：', sx - 130, y + sh / 2);
+      drawFit(g, im[0], sx, y, sw, sh);
+      g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, y + sh); g.lineTo(sx + sw, y + sh); g.stroke(); g.lineWidth = 2;
+      font(g, 24); g.fillText('（電子簽名）', sx + sw - 150, y + sh + 30);
+      g.fillText('簽署時間：' + signedAt, L + PAD, y + sh + 30);
+      y += sh + 64;
+      g.strokeRect(L, top, CW, y - top);
+
+      y += 56; font(g, 34, true); g.fillText('經辦人：' + (O.handler || ''), L, y);
+      font(g, 22); g.fillStyle = '#555';
+      g.fillText('本文件由領款人於線上填寫並以電子簽名簽署。單號 ' + O.no + '｜簽署時間 ' + signedAt + '（臺北時間）｜第 1 頁，共 2 頁', L, H - 90);
+      g.fillStyle = '#000';
+
+      // 第 2 頁：證件與存摺
+      var Q = page(), q = Q.g; q.textAlign = 'center';
+      font(q, 46, true); q.fillText('證件與存摺影本', W / 2, 130);
+      font(q, 28); q.fillText(d.name + '　｜　單號：' + O.no, W / 2, 200);
+      q.textAlign = 'left'; q.lineWidth = 2;
+      function slot(title, img, x, yy, w, h) {
+        q.strokeRect(x, yy, w, h + 60);
+        q.beginPath(); q.moveTo(x, yy + 60); q.lineTo(x + w, yy + 60); q.stroke();
+        font(q, 28, true); q.textAlign = 'center'; q.fillText(title, x + w / 2, yy + 30); q.textAlign = 'left';
+        if (!img) return;
+        drawFit(q, img, x + 14, yy + 74, w - 28, h - 28);
+        q.save(); q.beginPath(); q.rect(x + 14, yy + 74, w - 28, h - 28); q.clip();
+        q.translate(x + w / 2, yy + 60 + h / 2); q.rotate(-0.42);
+        font(q, 30, true); q.fillStyle = 'rgba(198,77,12,.34)'; q.textAlign = 'center';
+        var k; for (k = -3; k <= 3; k++) q.fillText('僅供' + CO + '勞務報酬申報使用　僅供' + CO + '勞務報酬申報使用', 0, k * 150);
+        q.restore(); q.fillStyle = '#000';
+      }
+      var half = (CW - 30) / 2;
+      slot(d.foreign ? '居留證／護照正面' : '身分證正面', im[1], L, 270, half, 500);
+      slot(d.foreign ? '居留證反面' : '身分證反面', im[2], L + half + 30, 270, half, 500);
+      if (im[4]) {
+        slot('存摺封面／帳戶截圖', im[3], L, 880, half, 1180);
+        slot('補充保費免扣證明', im[4], L + half + 30, 880, half, 1180);
+      } else {
+        slot('存摺封面／帳戶截圖', im[3], L, 880, CW, 1180);
+      }
+      font(q, 22); q.fillStyle = '#555';
+      q.fillText('單號 ' + O.no + '｜簽署時間 ' + signedAt + '（臺北時間）｜第 2 頁，共 2 頁', L, H - 90);
+      return [P.c.toDataURL('image/jpeg', 0.86), Q.c.toDataURL('image/jpeg', 0.86)];
+    });
+  }
+  function b64bytes(dataUrl) {
+    var s = atob(dataUrl.split(',')[1]), a = new Uint8Array(s.length), i;
+    for (i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    return a;
+  }
+  function bytesB64(a) {
+    var s = '', i; for (i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function makePdf(jpegs) {
+    var parts = [], offs = [], len = 0, n = jpegs.length, i;
+    function push(x) { var a = typeof x === 'string' ? new TextEncoder().encode(x) : x; parts.push(a); len += a.length; }
+    function obj(id, body, stream) {
+      offs[id] = len; push(id + ' 0 obj\n' + body + '\n');
+      if (stream) { push('stream\n'); push(stream); push('\nendstream\n'); }
+      push('endobj\n');
+    }
+    push('%PDF-1.4\n%âãÏÓ\n');
+    var kids = []; for (i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>');
+    for (i = 0; i < n; i++) {
+      var pg = 3 + i * 3, img = b64bytes(jpegs[i]), cs = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+      obj(pg, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ' + (pg + 1) + ' 0 R >> >> /Contents ' + (pg + 2) + ' 0 R >>');
+      obj(pg + 1, '<< /Type /XObject /Subtype /Image /Width ' + W + ' /Height ' + H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + img.length + ' >>', img);
+      obj(pg + 2, '<< /Length ' + cs.length + ' >>', new TextEncoder().encode(cs));
+    }
+    var total = 3 + n * 3, xref = len, x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+    for (i = 1; i < total; i++) x += ('0000000000' + offs[i]).slice(-10) + ' 00000 n \n';
+    push(x + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+    var out = new Uint8Array(len), o = 0;
+    parts.forEach(function (p) { out.set(p, o); o += p.length; });
+    return out;
+  }
+  function taipeiNow() {
+    var d = new Date(Date.now() + 8 * 3600 * 1000).toISOString();
+    return d.slice(0, 10) + ' ' + d.slice(11, 16);
+  }
+  function busy(t) { $('busy').style.display = t ? 'grid' : 'none'; if (t) $('busyText').textContent = t; }
+
+  /* ---------- 送出 ---------- */
+  $('submit').addEventListener('click', function () {
+    var bad = validate(), sum = $('sum');
+    if (bad.length) {
+      sum.style.display = 'block';
+      sum.textContent = '還有 ' + bad.length + ' 個地方需要補上：' + bad.map(function (b) { return b[1]; }).join('、');
+      var first = $('f_' + bad[0][0]); first.scrollIntoView({ block: 'center' });
+      var inp = first.querySelector('input:not([type=file]),select'); if (inp) inp.focus({ preventScroll: true });
+      return;
+    }
+    sum.style.display = 'none';
+    var r = calc(), signedAt = taipeiNow();
+    var d = { name: val('name'), idno: val('idno'), phone: val('phone'), addr1: val('addr1'), addr2: $('same').checked ? val('addr1') : val('addr2'),
+      foreign: isForeign(), resident: isResident(), nhi: radio('nhi'), bank: val('bank'), branch: val('branch'), accName: val('accName'), accNo: val('accNo') };
+    var signUrl = sc.toDataURL('image/png');
+    busy('正在產生勞報單…'); $('submit').disabled = true;
+    buildPages(d, r, signUrl, signedAt).then(function (jpegs) {
+      var pdf = makePdf(jpegs);
+      var payload = { token: BOOT.token, data: d, signedAt: signedAt, ua: navigator.userAgent,
+        files: { pdf: bytesB64(pdf), sign: signUrl.split(',')[1], idFront: files.idFront.split(',')[1], idBack: files.idBack ? files.idBack.split(',')[1] : '',
+          bank: files.bank.split(',')[1], proof: files.proof ? files.proof.split(',')[1] : '' } };
+      function done() {
+        busy('');
+        var url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+        statePage('已送出，謝謝！', '我們已收到你的勞務報酬單，報酬將匯入你提供的帳戶。',
+          '<a class="btn" href="' + url + '" download="勞務報酬單_' + esc(O.no) + '.pdf" target="_blank" rel="noopener">下載我的留存副本（PDF）</a>');
+      }
+      function fail(msg) {
+        busy(''); $('submit').disabled = false;
+        sum.style.display = 'block'; sum.textContent = '送出失敗：' + msg + '。請稍後再試，或聯絡經辦人。';
+        sum.scrollIntoView({ block: 'center' });
+      }
+      if (MOCK) { setTimeout(done, 500); return; }
+      busy('正在上傳，請不要關閉頁面…');
+      if (!GAS) {
+        api('submit', { payload: payload }).then(function (res) { if (res && res.ok) done(); else fail((res && res.error) || '未知錯誤'); },
+          function () { fail('連線中斷'); });
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function (res) { if (res && res.ok) done(); else fail((res && res.error) || '未知錯誤'); })
+        .withFailureHandler(function (err) { fail((err && err.message) || '連線中斷'); })
+        .submitForm(payload);
+    }).catch(function (err) {
+      busy(''); $('submit').disabled = false;
+      sum.style.display = 'block'; sum.textContent = '產生文件時發生問題，請重新整理頁面再試一次。';
+    });
+  });
+  }
+})();
+</script>
+</body>
+</html>
