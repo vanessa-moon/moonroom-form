@@ -127,6 +127,21 @@ code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: va
 .empty { padding: 36px 12px; text-align: center; color: var(--muted); }
 .qrbox { display: inline-block; padding: 10px; background: #fff; border-radius: 16px; line-height: 0; }
 .qrbox canvas { width: 220px; height: 220px; image-rendering: pixelated; }
+@media (max-width: 700px) {
+  .tablewrap { overflow: visible; margin: 0; }
+  table.list thead { display: none; }
+  table.list, table.list tbody { display: block; }
+  table.list tr { display: block; padding: 12px 14px; margin-bottom: 10px; border-radius: 18px; background: var(--glass-grad); border: 1px solid var(--edge-soft); }
+  table.list td { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 4px 0; border: 0; text-align: right; }
+  table.list td::before { content: attr(data-l); flex: none; font-size: 12px; color: var(--muted); text-align: left; }
+  table.list td.main { display: block; text-align: left; padding-bottom: 8px; font-size: 15px; }
+  table.list td.main::before { content: none; }
+  table.list td.actcell { display: block; padding-top: 10px; }
+  table.list td.actcell::before { content: none; }
+  table.list td.actcell:empty { display: none; }
+  table.list .acts .btn.small { min-height: 40px; padding: 0 16px; font-size: 14px; }
+  .toolbar h2 { flex: 1 1 100%; }
+}
 @media (max-width: 900px) {
   .wrap { padding: 12px 12px 56px; }
   .grid, .row, .opts.two { grid-template-columns: 1fr; }
@@ -227,7 +242,7 @@ code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: va
         <button type="button" class="btn small" id="reload">重新整理</button>
       </div>
       <div class="stats" id="stats"></div>
-      <div class="tablewrap"><table class="list"><thead><tr><th>編號</th><th>專案／領款人</th><th>類別</th><th class="num">給付金額</th><th class="num">代扣稅</th><th class="num">補充保費</th><th class="num">實領</th><th>狀態</th><th>動作</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="tablewrap"><table class="list"><thead><tr><th>專案／領款人</th><th>編號</th><th>類別</th><th class="num">給付金額</th><th class="num">代扣稅</th><th class="num">補充保費</th><th class="num">實領</th><th>狀態</th><th>動作</th></tr></thead><tbody id="rows"></tbody></table></div>
       <div class="empty" id="listEmpty"></div>
     </div>
   </section>
@@ -713,12 +728,12 @@ function lbQR(text) {
       if (o['資料夾']) acts += '<a class="btn small" target="_blank" rel="noopener" href="' + esc(o['資料夾']) + '">證件</a>';
       if (st === '已簽回') acts += '<button type="button" class="btn small" data-act="paid" data-no="' + esc(o['編號']) + '">標記已付款</button>';
       if (st === '待填寫') acts += '<button type="button" class="btn small" data-act="void" data-no="' + esc(o['編號']) + '">作廢</button>';
-      return '<tr><td>' + esc(o['編號']) + '</td><td><b>' + esc(o['專案名稱']) + '</b><br>' + esc(o['姓名'] || o['領款人備註'] || '—') +
-        (o['銀行'] ? '<br><small>' + esc(o['銀行'] + ' ' + o['帳號']) + '</small>' : '') + '</td><td>' + esc(o['所得類別']) + '</td>' +
-        '<td class="num">' + lbFmt(o['給付金額'] || 0) + '</td><td class="num">' + (signed ? lbFmt(o['代扣所得稅'] || 0) : '—') + '</td>' +
-        '<td class="num">' + (signed ? lbFmt(o['補充保費'] || 0) : '—') + '</td><td class="num">' + (signed ? lbFmt(o['實領淨額'] || 0) : '—') + '</td>' +
-        '<td><span class="pill ' + (ST[st] || 's3') + '">' + esc(st) + '</span>' + (o['付款日'] ? '<br><small>' + esc(o['付款日']) + '</small>' : '') + '</td>' +
-        '<td><div class="acts">' + acts + '</div></td></tr>';
+      return '<tr><td class="main"><b>' + esc(o['專案名稱']) + '</b><br>' + esc(o['姓名'] || o['領款人備註'] || '—') +
+        (o['銀行'] ? '<br><small>' + esc(o['銀行'] + ' ' + o['帳號']) + '</small>' : '') + '</td><td data-l="編號">' + esc(o['編號']) + '</td><td data-l="類別">' + esc(o['所得類別']) + '</td>' +
+        '<td class="num" data-l="給付金額">' + lbFmt(o['給付金額'] || 0) + '</td><td class="num" data-l="代扣稅">' + (signed ? lbFmt(o['代扣所得稅'] || 0) : '—') + '</td>' +
+        '<td class="num" data-l="補充保費">' + (signed ? lbFmt(o['補充保費'] || 0) : '—') + '</td><td class="num" data-l="實領">' + (signed ? lbFmt(o['實領淨額'] || 0) : '—') + '</td>' +
+        '<td data-l="狀態"><span><span class="pill ' + (ST[st] || 's3') + '">' + esc(st) + '</span>' + (o['付款日'] ? ' <small>' + esc(o['付款日']) + '</small>' : '') + '</span></td>' +
+        '<td class="actcell">' + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</td></tr>';
     }).join('');
     $('listEmpty').style.display = list.length ? 'none' : '';
     $('listEmpty').textContent = msg || (rows.length ? '這個狀態目前沒有勞報單。' : '還沒有勞報單，到「開單與試算」建立第一張。');
@@ -797,6 +812,7 @@ function lbQR(text) {
   });
   if (SITE) { $('stepsCard').style.display = 'none'; $('previewCard').style.display = 'none'; }
   if (justLinked) $('linkedMsg').style.display = '';
+  window.addEventListener('hashchange', function () { if (/[#&]k=[A-Za-z0-9]{20,64}/.test(location.hash)) location.reload(); });
   syncConn(); syncSheet(); renderPhone();
 })();
 </script>
