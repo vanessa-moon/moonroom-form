@@ -66,7 +66,7 @@ h1 { margin: 0; font-size: 28px; letter-spacing: .03em; line-height: 1.3; }
 .field { margin-bottom: 14px; }
 .lab { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
 .lab small { font-weight: 400; color: var(--muted); }
-input[type=text], input[type=number], input[type=date], input[type=url], textarea {
+input[type=text], input[type=number], input[type=date], input[type=url], input[type=search], textarea {
   width: 100%; height: 46px; padding: 0 14px; background: var(--field); border: 1px solid var(--field-edge); border-radius: 14px; }
 textarea { height: auto; padding: 10px 14px; resize: vertical; line-height: 1.6; }
 .hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
@@ -107,6 +107,11 @@ table.list .acts { display: flex; gap: 6px; flex-wrap: wrap; }
 .pill.s2 { background: var(--ok-bg); color: var(--ok); }
 .pill.s3 { border: 1px solid var(--hair); color: var(--muted); font-weight: 500; }
 .toolbar { display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.listsearch { position: relative; display: block; margin-bottom: 14px; }
+.listsearch svg { position: absolute; left: 16px; top: 50%; width: 16px; height: 16px; margin-top: -8px; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.listsearch input { height: 48px; padding-left: 42px; border-radius: 24px; }
+.searchinfo { margin: -4px 4px 14px; font-size: 13px; color: var(--muted); }
 .chip { min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--edge); background: var(--glass-grad); cursor: pointer; font-size: 13px; }
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--base); }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
@@ -241,6 +246,12 @@ code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: va
         <a class="btn small" id="sheetLink" target="_blank" rel="noopener" style="display:none">開啟試算表</a>
         <button type="button" class="btn small" id="reload">重新整理</button>
       </div>
+      <label class="listsearch">
+        <span class="sr-only">搜尋勞報單</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="listQ" placeholder="搜尋姓名、專案、編號、電話或帳號" autocomplete="off">
+      </label>
+      <div class="searchinfo" id="searchInfo" style="display:none"></div>
       <div class="stats" id="stats"></div>
       <div class="tablewrap"><table class="list"><thead><tr><th>專案／領款人</th><th>編號</th><th>類別</th><th class="num">給付金額</th><th class="num">代扣稅</th><th class="num">補充保費</th><th class="num">實領</th><th>狀態</th><th>動作</th></tr></thead><tbody id="rows"></tbody></table></div>
       <div class="empty" id="listEmpty"></div>
@@ -704,7 +715,14 @@ function lbQR(text) {
   });
 
   /* ---------- 列表 ---------- */
-  var rows = [], filter = '';
+  var rows = [], filter = '', query = '';
+  /* 搜尋：空白隔開的每個字都要出現；電話、帳號、證號另外比對去掉符號的版本 */
+  function hit(o) {
+    if (!query) return true;
+    var hay = [o['編號'], o['專案名稱'], o['姓名'], o['領款人備註'], o['經辦人'], o['勞務項目'], o['電話'], o['證號'], o['銀行'], o['帳號'], o['備註']].join(' ');
+    hay = (hay + ' ' + String(o['電話'] || '').replace(/\D/g, '') + ' ' + String(o['帳號'] || '').replace(/\D/g, '')).toLowerCase();
+    return query.toLowerCase().split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
+  }
   var ST = { '待填寫': 's0', '已簽回': 's1', '已付款': 's2', '作廢': 's3' };
   function loadList() {
     if (!connected()) { rows = []; renderList('還沒連線到 Google 試算表。請先到「連線設定」完成一次設定。'); return; }
@@ -712,9 +730,12 @@ function lbQR(text) {
     api('list').then(function (j) { rows = j.rows || []; renderList(); }).catch(function (e) { rows = []; renderList('讀取失敗：' + e.message); });
   }
   function renderList(msg) {
-    var list = rows.filter(function (o) { return !filter || o['狀態'] === filter; });
+    var found = rows.filter(hit);
+    var list = found.filter(function (o) { return !filter || o['狀態'] === filter; });
     var yr = String(new Date().getFullYear()), sum = { n: 0, amt: 0, tax: 0, nhi: 0 };
-    rows.forEach(function (o) {
+    $('searchInfo').style.display = query ? '' : 'none';
+    $('searchInfo').textContent = '搜尋「' + query + '」：找到 ' + found.length + ' 張，下面的統計只算這些。';
+    found.forEach(function (o) {
       if ((o['狀態'] === '已簽回' || o['狀態'] === '已付款') && String(o['預計給付日']).slice(0, 4) === yr) {
         sum.n++; sum.amt += Number(o['給付金額']) || 0; sum.tax += Number(o['代扣所得稅']) || 0; sum.nhi += Number(o['補充保費']) || 0;
       }
@@ -736,7 +757,7 @@ function lbQR(text) {
         '<td class="actcell">' + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</td></tr>';
     }).join('');
     $('listEmpty').style.display = list.length ? 'none' : '';
-    $('listEmpty').textContent = msg || (rows.length ? '這個狀態目前沒有勞報單。' : '還沒有勞報單，到「開單與試算」建立第一張。');
+    $('listEmpty').textContent = msg || (query && !found.length ? '找不到符合「' + query + '」的勞報單。' : rows.length ? '這個狀態目前沒有勞報單。' : '還沒有勞報單，到「開單與試算」建立第一張。');
   }
   $('pane-list').addEventListener('click', function (e) {
     var chip = e.target.closest('.chip');
@@ -753,6 +774,7 @@ function lbQR(text) {
       .then(loadList).catch(function (err) { alert('更新失敗：' + err.message); act.disabled = false; });
   });
   $('reload').addEventListener('click', loadList);
+  $('listQ').addEventListener('input', function () { query = this.value.trim(); renderList(); });
 
   /* ---------- 規範 ---------- */
   function renderRules() {
