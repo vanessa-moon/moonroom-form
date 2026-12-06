@@ -95,6 +95,16 @@ input:focus-visible, select:focus-visible, button:focus-visible, .opt input:focu
 .state .big svg { width: 36px; height: 36px; stroke: #fff; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .state h2 { justify-content: center; font-size: 22px; margin-bottom: 8px; }
 .state p { color: var(--muted); margin: 0 0 16px; }
+.reuse { border-color: rgba(198,77,12,.45); box-shadow: var(--shadow), inset 0 0 0 1px rgba(198,77,12,.25); }
+.reuse .sub b { color: var(--ink); }
+.reuserow { display: flex; gap: 8px; }
+.reuserow input { flex: 1; min-width: 0; text-align: center; font-size: 20px; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+.reuserow input::placeholder { letter-spacing: .08em; font-size: 15px; }
+.reuserow .btn { flex: none; min-height: 50px; border: 0; background: var(--orange-solid); color: #fff; font-weight: 700; }
+.reusemsg { display: none; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--bad); }
+.reuse.done { border-color: rgba(31,122,85,.5); box-shadow: var(--shadow), inset 0 0 0 1px rgba(31,122,85,.3); }
+.reuse.done h2 { color: var(--ok); }
+.reuse.done .sub { margin-bottom: 0; }
 .mock { margin-bottom: 12px; padding: 8px 12px; border-radius: 12px; background: #2b1c12; color: #ffeede; font-size: 13px; text-align: center; }
 .busy { position: fixed; inset: 0; z-index: 9; display: none; place-items: center; background: rgba(43,28,18,.55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .busy div { background: #fff; border-radius: 20px; padding: 22px 26px; text-align: center; font-weight: 600; max-width: 80vw; }
@@ -264,6 +274,7 @@ var API = "https://script.google.com/macros/s/AKfycbyV0sFweZzYsRPFCUa3qAXVEEfd5M
   if (MOCK && !BOOT) {
     BOOT = { state: 'open', order: { no: 'LB-20261123-01', company: '月出溫室行銷顧問有限公司', project: '（預覽）品牌形象影片拍攝', period: '2026/11/20 – 2026/11/28',
       shootDate: '2026/11/25', desc: '執行業務費', category: '9A', amount: 50000, payDate: '2026-12-10', handler: '（經辦人）' } };
+    if (/reuse/.test(location.hash)) BOOT.order.reuse = { name: '林○試', date: '2026-12-04', foreign: false, left: 5 };
   }
   if (BOOT) { start(); return; }
   var tm = /[#?&]id=([A-Za-z0-9]{8,64})/.exec(location.hash + '&' + location.search);
@@ -332,6 +343,14 @@ var API = "https://script.google.com/macros/s/AKfycbyV0sFweZzYsRPFCUa3qAXVEEfd5M
       (O.handler ? '<dt>經辦人</dt><dd>' + esc(O.handler) + '</dd>' : '') +
     '</dl></div>' +
 
+    (O.reuse ? '<div class="card reuse" id="reuseCard"><h2 id="reuseTitle">帶入上次的資料</h2>' +
+      '<p class="sub" id="reuseSub">我們留有 <b>' + esc(O.reuse.name) + '</b> 在 ' + esc(O.reuse.date) + ' 簽回時的資料。輸入' + (O.reuse.foreign ? '居留證號／護照號碼' : '身分證字號') +
+        '的後四碼，就會自動填好資料、證件照與匯款帳戶，你只需要檢查並簽名。</p>' +
+      '<div id="reuseBox"><div class="reuserow"><input type="text" id="reuseCode" maxlength="4" autocomplete="off" autocapitalize="characters"' + (O.reuse.foreign ? '' : ' inputmode="numeric"') +
+        ' placeholder="後四碼" aria-label="證號後四碼"><button type="button" class="btn" id="reuseGo">帶入資料</button></div>' +
+      '<div class="reusemsg" id="reuseMsg" role="alert"></div>' +
+      '<div class="hint">資料已經變更，或想重新填寫？不用輸入，直接往下填就可以。</div></div></div>' : '') +
+
     '<div class="card"><h2><span class="no">1</span>基本資料</h2><p class="sub">請依身分證件上的資料填寫。</p>' +
       '<div class="field"><span class="lab">身分</span>' + radios('nat', [['tw', '本國籍'], ['foreign', '外籍人士']], 'seg') + '</div>' +
       '<div class="field" id="f_resident" style="display:none"><span class="lab">今年在台灣居留是否滿 183 天？</span>' +
@@ -370,7 +389,7 @@ var API = "https://script.google.com/macros/s/AKfycbyV0sFweZzYsRPFCUa3qAXVEEfd5M
       '<div class="terms"><p id="receipt"></p><p>本人確認保證，本次提供之勞務服務符合現行法令規定，且未侵害任何第三人權益。本人同意' + esc(CO) +
         '擁有本專案之所有廣告物件（包含但不限於照片、影片、視覺素材等），並可用於商業或非商業用途（無論以何種形式呈現），且無需另行支付額外報酬。</p></div>' +
       '<div id="f_agree"><div class="check"><input type="checkbox" id="ag1"><label for="ag1">我已閱讀並同意上述內容，並確認所填資料與上傳文件均屬實。</label></div>' +
-      '<div class="check"><input type="checkbox" id="ag2"><label for="ag2">我同意' + esc(CO) + '為辦理報酬給付、所得稅扣繳申報及健保補充保費申報，蒐集並使用我的身分、聯絡、帳戶資料與證件影像，保存至法定憑證保存年限屆滿；我可以向該公司請求查閱、更正或刪除。</label></div>' +
+      '<div class="check"><input type="checkbox" id="ag2"><label for="ag2">我同意' + esc(CO) + '為辦理報酬給付、所得稅扣繳申報及健保補充保費申報，蒐集並使用我的身分、聯絡、帳戶資料與證件影像，保存至法定憑證保存年限屆滿；日後再次合作時，經我本人驗證後可帶入這些資料，不必重新填寫。我可以向該公司請求查閱、更正或刪除。</label></div>' +
       '<div class="check"><input type="checkbox" id="ag3"><label for="ag3">我同意以電子文件及電子簽名簽署本勞務報酬單，效力與紙本簽章相同。</label></div>' +
       '<div class="err" role="alert">請勾選三項同意</div></div>' +
       '<div class="field" id="f_sign"><span class="lab">領款人簽名</span><div class="signbox"><canvas id="sign" aria-label="簽名區，請用手指或滑鼠簽名"></canvas><div class="line"></div><div class="ph" id="signPh">請在這裡簽名</div></div>' +
@@ -434,20 +453,86 @@ var API = "https://script.google.com/macros/s/AKfycbyV0sFweZzYsRPFCUa3qAXVEEfd5M
       return c.toDataURL('image/jpeg', 0.82);
     });
   }
+  function setFile(key, data) {
+    var box = $('d_' + key), old = box.querySelector('img');
+    files[key] = data;
+    if (old) old.remove();
+    var im = document.createElement('img'); im.src = data; im.alt = '已選擇的照片';
+    box.insertBefore(im, box.querySelector('input')); box.classList.add('has');
+  }
   app.addEventListener('change', function (e) {
     var key = e.target.getAttribute && e.target.getAttribute('data-key');
     if (!key || !e.target.files || !e.target.files[0]) return;
-    var box = $('d_' + key);
     shrink(e.target.files[0]).then(function (data) {
-      files[key] = data;
-      var old = box.querySelector('img'); if (old) old.remove();
-      var im = document.createElement('img'); im.src = data; im.alt = '已選擇的照片';
-      box.insertBefore(im, box.querySelector('input')); box.classList.add('has');
+      setFile(key, data);
       $('f_files').classList.remove('bad');
     }).catch(function () {
       alert('無法讀取這張圖片，請改用 JPG、PNG 或截圖再試一次。');
     });
   });
+
+  /* ---------- 再次合作：輸入證號後四碼，帶入上次的資料與證件照 ---------- */
+  var reused = false;
+  function mockShot(label) {
+    var c = document.createElement('canvas'); c.width = 900; c.height = 560;
+    var g = c.getContext('2d'); g.fillStyle = '#f3e7dc'; g.fillRect(0, 0, 900, 560); g.fillStyle = '#5e4a3d';
+    g.font = '700 48px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('（預覽）' + label, 450, 280);
+    return c.toDataURL('image/jpeg', 0.8).split(',')[1];
+  }
+  function askPrefill(code) {
+    if (MOCK) return new Promise(function (ok) { setTimeout(function () {
+      ok(code === '6789' ? { ok: true, from: 'LB-20261204-01', files: { idFront: mockShot('身分證正面'), idBack: mockShot('身分證反面'), bank: mockShot('存摺封面') },
+        data: { name: '林小試', foreign: false, resident: true, idno: 'A123456789', phone: '0912-345-678', addr1: '臺北市大安區仁愛里 1 鄰仁愛路四段 1 號', addr2: '臺北市大安區仁愛里 1 鄰仁愛路四段 1 號',
+          nhi: 'normal', bank: '822 中國信託', branch: '敦南分行', accName: '林小試', accNo: '123456789012' } }
+        : { ok: false, error: '後四碼不正確', left: 4 });
+    }, 400); });
+    if (!GAS) return api('prefill', { token: BOOT.token, code: code });
+    return new Promise(function (ok, no) { google.script.run.withSuccessHandler(ok).withFailureHandler(no).prefillForm(BOOT.token, code); });
+  }
+  function setRadio(name, value) { var el = document.querySelector('input[name=' + name + '][value=' + value + ']'); if (el) el.checked = true; }
+  function applyPrefill(res) {
+    var d = res.data || {}, f = res.files || {}, missing = [];
+    setRadio('nat', d.foreign ? 'foreign' : 'tw');
+    if (d.foreign) setRadio('resident', d.resident ? 'yes' : 'no');
+    ['name', 'idno', 'phone', 'addr1', 'bank', 'branch', 'accName', 'accNo'].forEach(function (k) { $(k).value = d[k] == null ? '' : String(d[k]); });
+    var same = !d.addr2 || d.addr2 === d.addr1;
+    $('same').checked = same; $('addr2').value = same ? '' : String(d.addr2);
+    if (LB_NHI_STATUS[d.nhi]) setRadio('nhi', d.nhi);
+    [['idFront', '證件正面'], ['idBack', '證件反面'], ['bank', '存摺封面']].forEach(function (k) {
+      if (f[k[0]]) setFile(k[0], 'data:image/jpeg;base64,' + f[k[0]]); else if (k[0] !== 'idBack' || !d.foreign) missing.push(k[1]);
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('.bad'), function (el) { el.classList.remove('bad'); });
+    $('sum').style.display = 'none';
+    refresh();
+    reused = true;
+    var needProof = d.nhi === 'union' || d.nhi === 'lowincome';
+    $('reuseCard').classList.add('done');
+    $('reuseTitle').textContent = '已帶入上次的資料';
+    $('reuseSub').textContent = '請往下檢查每一項是否仍然正確，特別是匯款帳戶' + (d.foreign ? '與今年的居留天數' : '') + '。有變動可以直接修改，照片點一下就能重選。確認後勾選同意並簽名。';
+    $('reuseBox').innerHTML = (missing.length ? '<div class="note">上次的' + esc(missing.join('、')) + '照片沒有帶到，請在第 4 步重新上傳。</div>' : '') +
+      (needProof ? '<div class="note">免扣補充保費的證明需要近期的文件，請在第 4 步重新上傳。</div>' : '');
+  }
+  if (O.reuse) {
+    var go = function () {
+      var code = val('reuseCode').toUpperCase().replace(/[^A-Z0-9]/g, ''), msg = $('reuseMsg'), btn = $('reuseGo');
+      function say(t) { msg.style.display = 'block'; msg.textContent = t; }
+      if (code.length !== 4) { say('請輸入後四碼（4 個字）'); return; }
+      msg.style.display = 'none'; btn.disabled = true; btn.textContent = '讀取中…';
+      askPrefill(code).then(function (res) {
+        if (res && res.ok) { applyPrefill(res); return; }
+        btn.disabled = false; btn.textContent = '帶入資料';
+        var left = res && typeof res.left === 'number' ? res.left : null;
+        if (left === 0) {
+          $('reuseBox').innerHTML = '<div class="note">' + esc((res && res.error) || '無法帶入資料') + '。請直接往下填寫，或聯絡經辦人。</div>';
+          return;
+        }
+        say(((res && res.error) || '無法帶入資料') + (left ? '，還可以再試 ' + left + ' 次' : '') + '。');
+        $('reuseCode').value = ''; $('reuseCode').focus();
+      }, function () { btn.disabled = false; btn.textContent = '帶入資料'; say('連線中斷，請再試一次。'); });
+    };
+    $('reuseGo').addEventListener('click', go);
+    $('reuseCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  }
 
   /* ---------- 手寫簽名 ---------- */
   var sc = $('sign'), sg = sc.getContext('2d'), signed = false, drawing = false, last = null;
@@ -702,7 +787,7 @@ var API = "https://script.google.com/macros/s/AKfycbyV0sFweZzYsRPFCUa3qAXVEEfd5M
     busy('正在產生勞報單…'); $('submit').disabled = true;
     buildPages(d, r, signUrl, signedAt).then(function (jpegs) {
       var pdf = makePdf(jpegs);
-      var payload = { token: BOOT.token, data: d, signedAt: signedAt, ua: navigator.userAgent,
+      var payload = { token: BOOT.token, data: d, signedAt: signedAt, ua: navigator.userAgent, reused: reused,
         files: { pdf: bytesB64(pdf), sign: signUrl.split(',')[1], idFront: files.idFront.split(',')[1], idBack: files.idBack ? files.idBack.split(',')[1] : '',
           bank: files.bank.split(',')[1], proof: files.proof ? files.proof.split(',')[1] : '' } };
       function done() {

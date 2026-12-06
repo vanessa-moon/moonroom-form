@@ -114,6 +114,13 @@ table.list .acts { display: flex; gap: 6px; flex-wrap: wrap; }
 .searchinfo { margin: -4px 4px 14px; font-size: 13px; color: var(--muted); }
 .chip { min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--edge); background: var(--glass-grad); cursor: pointer; font-size: 13px; }
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--base); }
+.past { display: grid; gap: 8px; }
+.pastbtn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 8px 14px; text-align: left; background: var(--field); border: 1px solid var(--field-edge); border-radius: 14px; cursor: pointer; }
+.pastbtn b { font-size: 15px; }
+.pastbtn small { display: block; font-size: 12px; color: var(--muted); }
+.pastbtn i { flex: none; font-style: normal; font-size: 13px; font-weight: 600; color: var(--orange-text); white-space: nowrap; }
+.pastsel { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; }
+.pastsel .btn { flex: none; }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
 .stat { padding: 12px 16px; border-radius: 18px; background: var(--glass-grad); border: 1px solid var(--edge-soft); }
 .stat span { display: block; font-size: 12px; color: var(--muted); }
@@ -184,7 +191,13 @@ code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: va
         </div>
         <div class="row">
           <div class="field"><label class="lab" for="desc">勞務項目</label><input type="text" id="desc" value="執行業務費"></div>
-          <div class="field"><label class="lab" for="payee">領款人 <small>（自己看的備註）</small></label><input type="text" id="payee" placeholder="例：攝影師 小陳"></div>
+          <div class="field"><label class="lab" for="payee">領款人 <small>（自己看的備註）</small></label><input type="text" id="payee" autocomplete="off" placeholder="例：攝影師 小陳"></div>
+        </div>
+        <div class="field" id="pastField" style="display:none">
+          <span class="lab">曾合作的領款人 <small>（點選後，對方不用重填資料、重傳證件）</small></span>
+          <div class="past" id="pastList"></div>
+          <div class="note ok pastsel" id="pastSel" style="display:none"><span id="pastSelText"></span><button type="button" class="btn small" id="pastClear">取消帶入</button></div>
+          <div class="hint" id="pastHint"></div>
         </div>
         <div class="field"><span class="lab">所得類別</span><div class="opts" id="cats"></div>
           <div class="hint">類別會影響扣繳率與起扣點；不確定時請先問記帳士或會計師。</div></div>
@@ -692,14 +705,19 @@ function lbQR(text) {
     if (!connected()) return fail('還沒連線到 Google 試算表，目前只能試算。請先到「連線設定」完成一次設定。');
     S.handler = $('handler').value.trim(); save();
     var order = { project: $('project').value.trim(), period: $('period').value.trim(), shootDate: $('shootDate').value.trim(), desc: $('desc').value.trim(),
-      payee: $('payee').value.trim(), category: r.category, amount: r.amount, payDate: $('payDate').value, handler: S.handler };
+      payee: $('payee').value.trim(), category: r.category, amount: r.amount, payDate: $('payDate').value, handler: S.handler, reuse: picked ? picked.no : '' };
+    var who = picked;
     var btn = this; btn.disabled = true; btn.textContent = '建立中…';
     api('create', { order: order }).then(function (j) {
       var link = linkFor(j.token);
-      $('resultTitle').textContent = '已建立 ' + j.no + '，給付金額 ' + lbFmt(r.amount) + ' 元。把下面的連結傳給對方。';
+      var re = !!(j.reuse && who);
+      $('resultTitle').textContent = '已建立 ' + j.no + '，給付金額 ' + lbFmt(r.amount) + ' 元。' + (re ? '會帶入 ' + who.name + ' 上次的資料。' : '') + '把下面的連結傳給對方。';
       $('link').value = link;
-      $('msg').value = '您好，這是「' + order.project + '」的勞務報酬單，請點連結填寫資料、上傳身分證與存摺封面並簽名，大約 3 分鐘：\n' + link + '\n\n收到後我們會安排匯款，謝謝！';
+      $('msg').value = re
+        ? '您好，這是「' + order.project + '」的勞務報酬單。我們留有您上次的資料，點連結後輸入' + (who.foreign ? '證號' : '身分證字號') + '後四碼就會自動帶入，請檢查有沒有變動再簽名，大約 1 分鐘：\n' + link + '\n\n收到後我們會安排匯款，謝謝！'
+        : '您好，這是「' + order.project + '」的勞務報酬單，請點連結填寫資料、上傳身分證與存摺封面並簽名，大約 3 分鐘：\n' + link + '\n\n收到後我們會安排匯款，謝謝！';
       $('result').style.display = 'block';
+      pick(null); if (rows.length) refreshRows();
     }).catch(function (e) { fail('建立失敗：' + e.message); })
       .then(function () { btn.disabled = false; btn.textContent = '建立並產生連結'; });
   });
@@ -714,6 +732,52 @@ function lbQR(text) {
     var c = e.target.closest('[data-copytext]'); if (c) copy(c.dataset.copytext, c);
   });
 
+  /* ---------- 曾合作的領款人：從已簽回的單整理出來，同一個證號只留最近一次 ---------- */
+  var picked = null;
+  function pastPayees() {
+    var seen = {}, out = [];
+    rows.forEach(function (o) {
+      var id = String(o['證號'] || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if ((o['狀態'] !== '已簽回' && o['狀態'] !== '已付款') || id.length < 4 || seen[id]) return;
+      seen[id] = 1;
+      out.push({ no: o['編號'], name: String(o['姓名'] || ''), date: String(o['簽回時間'] || '').slice(0, 10), project: String(o['專案名稱'] || ''), foreign: o['身分'] === '外籍人士',
+        bank: String(o['銀行'] || ''), acc: String(o['帳號'] || '').slice(-4), hay: [o['姓名'], o['領款人備註'], o['專案名稱'], o['電話']].join(' ').toLowerCase() });
+    });
+    return out;
+  }
+  function pick(p) { picked = p; if (p) $('payee').value = p.name; renderPast(); }
+  function renderPast() {
+    var all = pastPayees(), q = picked ? '' : $('payee').value.trim().toLowerCase();
+    var list = all.filter(function (p) { return !q || q.split(/\s+/).every(function (w) { return p.hay.indexOf(w) >= 0; }); });
+    $('pastField').style.display = all.length ? '' : 'none';
+    $('pastSel').style.display = picked ? '' : 'none';
+    $('pastList').style.display = picked ? 'none' : '';
+    if (picked) {
+      $('pastSelText').textContent = '會帶入 ' + picked.name + ' 上次（' + picked.date + '「' + picked.project + '」）的資料、證件照與匯款帳戶。';
+      $('pastHint').textContent = '對方打開連結後要輸入' + (picked.foreign ? '證號' : '身分證字號') + '後四碼才看得到資料；有變動可以自己改。免扣補充保費的證明每次都要重新上傳。';
+      return;
+    }
+    $('pastList').innerHTML = list.slice(0, 5).map(function (p) {
+      return '<button type="button" class="pastbtn" data-pick="' + esc(p.no) + '"><span><b>' + esc(p.name) + '</b><small>上次 ' + esc(p.date) + '「' + esc(p.project) + '」' +
+        (p.bank ? '・' + esc(p.bank) + ' …' + esc(p.acc) : '') + '</small></span><i>帶入上次資料</i></button>';
+    }).join('');
+    $('pastHint').textContent = !list.length ? '沒有符合「' + $('payee').value.trim() + '」的曾合作領款人，對方會照一般流程填寫。'
+      : list.length > 5 ? '共 ' + list.length + ' 位，在上面的「領款人」欄輸入姓名可以縮小範圍。'
+      : all.length > list.length ? '' : '在上面的「領款人」欄輸入姓名可以篩選。';
+  }
+  $('pastList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pick]'); if (!b) return;
+    var hitP = pastPayees().filter(function (p) { return p.no === b.dataset.pick; })[0];
+    if (hitP) pick(hitP);
+  });
+  $('pastClear').addEventListener('click', function () { pick(null); });
+  /* 選好之後又改了領款人欄，就取消帶入，避免把甲的資料掛到乙的單上 */
+  $('payee').addEventListener('input', function () { if (picked && this.value.trim() !== picked.name) picked = null; renderPast(); });
+  function refreshRows() {
+    if (!connected()) return;
+    api('list').then(function (j) { rows = j.rows || []; renderPast(); if ($('pane-list').classList.contains('on')) renderList(); }).catch(function () {});
+  }
+
   /* ---------- 列表 ---------- */
   var rows = [], filter = '', query = '';
   /* 搜尋：空白隔開的每個字都要出現；電話、帳號、證號另外比對去掉符號的版本 */
@@ -727,7 +791,7 @@ function lbQR(text) {
   function loadList() {
     if (!connected()) { rows = []; renderList('還沒連線到 Google 試算表。請先到「連線設定」完成一次設定。'); return; }
     renderList('讀取中…');
-    api('list').then(function (j) { rows = j.rows || []; renderList(); }).catch(function (e) { rows = []; renderList('讀取失敗：' + e.message); });
+    api('list').then(function (j) { rows = j.rows || []; renderList(); renderPast(); }).catch(function (e) { rows = []; renderList('讀取失敗：' + e.message); });
   }
   function renderList(msg) {
     var found = rows.filter(hit);
@@ -750,7 +814,8 @@ function lbQR(text) {
       if (st === '已簽回') acts += '<button type="button" class="btn small" data-act="paid" data-no="' + esc(o['編號']) + '">標記已付款</button>';
       if (st === '待填寫') acts += '<button type="button" class="btn small" data-act="void" data-no="' + esc(o['編號']) + '">作廢</button>';
       return '<tr><td class="main"><b>' + esc(o['專案名稱']) + '</b><br>' + esc(o['姓名'] || o['領款人備註'] || '—') +
-        (o['銀行'] ? '<br><small>' + esc(o['銀行'] + ' ' + o['帳號']) + '</small>' : '') + '</td><td data-l="編號">' + esc(o['編號']) + '</td><td data-l="類別">' + esc(o['所得類別']) + '</td>' +
+        (o['銀行'] ? '<br><small>' + esc(o['銀行'] + ' ' + o['帳號']) + '</small>' : '') +
+        (o['沿用單號'] ? '<br><small>帶入 ' + esc(o['沿用單號']) + ' 的資料</small>' : '') + '</td><td data-l="編號">' + esc(o['編號']) + '</td><td data-l="類別">' + esc(o['所得類別']) + '</td>' +
         '<td class="num" data-l="給付金額">' + lbFmt(o['給付金額'] || 0) + '</td><td class="num" data-l="代扣稅">' + (signed ? lbFmt(o['代扣所得稅'] || 0) : '—') + '</td>' +
         '<td class="num" data-l="補充保費">' + (signed ? lbFmt(o['補充保費'] || 0) : '—') + '</td><td class="num" data-l="實領">' + (signed ? lbFmt(o['實領淨額'] || 0) : '—') + '</td>' +
         '<td data-l="狀態"><span><span class="pill ' + (ST[st] || 's3') + '">' + esc(st) + '</span>' + (o['付款日'] ? ' <small>' + esc(o['付款日']) + '</small>' : '') + '</span></td>' +
@@ -835,7 +900,7 @@ function lbQR(text) {
   if (SITE) { $('stepsCard').style.display = 'none'; $('previewCard').style.display = 'none'; }
   if (justLinked) $('linkedMsg').style.display = '';
   window.addEventListener('hashchange', function () { if (/[#&]k=[A-Za-z0-9]{20,64}/.test(location.hash)) location.reload(); });
-  syncConn(); syncSheet(); renderPhone();
+  syncConn(); syncSheet(); renderPhone(); refreshRows();
 })();
 </script>
 </body>
